@@ -1,0 +1,35 @@
+title: Kerberoasting from an Unrecognized Workstation Using RC4
+id: 8f2c6d91-7a4e-4b3f-9c12-e5a8d0647b31
+status: experimental
+description: Detects Kerberos service ticket requests (Event ID 4769) using RC4 encryption (0x17) from IP addresses outside the known workstation allowlist, which may indicate Kerberoasting activity for offline service account password cracking.
+author: Yash Gulati
+date: 2026-10-19
+references:
+  - https://blog.chakravyuha.tech/post-5-kerberoasting-hardening
+tags:
+  - attack.credential_access
+  - attack.t1558.003
+
+logsource:
+  product: windows
+  service: security
+
+detection:
+  selection_base:
+    EventID: 4769
+
+  selection_rc4:
+    TicketEncryptionType: '0x17'
+
+  filter_known_workstations:
+    IpAddress:
+      - '::ffff:192.168.10.30'
+      - '::ffff:192.168.10.31'
+
+  condition: selection_base and selection_rc4 and not filter_known_workstations
+
+falsepositives:
+  - Legitimate service ticket requests using RC4 from administrative systems or newly added workstations not included in the allowlist.
+  - Legacy service accounts or applications that still require RC4 encryption.
+
+level: high
