@@ -1,0 +1,60 @@
+# Credentials & Secrets
+*.pfx
+*.p12
+*.key
+*.pem
+*.kdbx
+*.ovpn
+*.ntds
+*.dit
+*.kirbi
+*.ccache
+
+# Captured Hashes & Loot (NEVER commit real cracked material)
+hashes/
+loot/
+*.hash
+*.potfile
+*.cracked
+
+# VM & Disk Images
+*.vmdk
+*.vmem
+*.nvram
+*.vmx
+*.vmxf
+*.vmsd
+*.qcow2
+*.vhdx
+*.vdi
+*.iso
+
+# Memory Dumps & Large PCAPs
+*.dmp
+*.memory
+*.pcap
+*.pcapng
+*.evtx
+
+# BloodHound & Tool Output (large JSONs, keep samples only under modules/*/evidence/)
+*.bin
+
+# Python & Build Artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+
+# OS Junk
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.swp
+*.swo
+*~
+
+# IDE
+.vscode/
+.idea/
