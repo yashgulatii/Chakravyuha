@@ -61,10 +61,10 @@ Comprehensive architecture details, network layout, and tiering boundaries: [`do
 
 | # | Technique | ATT&CK ID | Key Telemetry | Lab Status | Documentation & Deep-Dive |
 |---|---|---|---|---|---|
-| 01 | **Kerberoasting** | T1558.003 | Security 4769 (RC4 `0x17`) | **Complete** | [`Module 1 Guide`](modules/01-kerberoasting/README.md) · [Deep-Dive Post](https://chakravyuha.tech/blog/post-3-kerberoasting) |
+| 01 | **Kerberoasting** | T1558.003 | Security 4769 (RC4 `0x17`) | **Complete** | [`Module 1 Guide`](modules/01-kerberoasting/README.md) · [Deep-Dive Post](https://blog.chakravyuha.tech/posts/post-4-kerberoasting-attack) |
 | 02 | **AS-REP Roasting** | T1558.004 | Security 4768 (No Pre-Auth) | Planned | Scheduled |
 | 03 | **Pass-the-Hash** | T1550.002 | Security 4624 (Logon Type 3, NTLM) | Planned | Scheduled |
-| 04 | **Pass-the-Ticket / Silver Ticket** | T1550.003 | Security 4769 / 4768 | Planned | Scheduled |
+| 04 | **Pass-the-Ticket / Silver Ticket** | T1558.002 | Security 4769 / 4768 | Planned | Scheduled |
 | 05 | **Golden Ticket** | T1558.001 | Security 4769 (Abnormal KRBTGT Lifetime) | Planned | Scheduled |
 | 06 | **DCSync** | T1003.006 | Security 4662 (DS-Replication-Get-Changes) | Planned | Scheduled |
 | 07 | **BloodHound ACL Abuse** | T1078.002 | Security 4728 / 4732 / 5136 | Planned | Scheduled |
@@ -88,11 +88,11 @@ Every module follows a rigorous 8-section engineering framework: **Executive Sum
 
 Detailed architectural logs and technical breakdowns published at [chakravyuha.tech](https://chakravyuha.tech):
 
-- **[Post 0: Architecture & Design Decisions](https://chakravyuha.tech/blog/post-0-architecture)** — Threat modeling, sizing constraints, 3-tier administrative segmentation, and why a custom domain was built over canned templates.
-- **[Post 1: Lab Build & Active Directory Deployment](https://chakravyuha.tech/blog/post-1-lab-build)** — Deploying Windows Server 2022/2019, domain configuration, automated user provisioning, DNS debugging, and GPO troubleshooting.
-- **[Post 2: Detection Pipeline & Log Engineering](https://chakravyuha.tech/blog/post-2-log-pipeline)** — Advanced audit policy configuration, native Wazuh agent telemetry forwarding, resolving OpenSearch disk-full index write locks, and pipeline validation.
-- **[Post 3: Attack Execution: Kerberoasting Deep Dive](https://chakravyuha.tech/blog/post-3-kerberoasting)** — Kerberos TGS protocol mechanics, SPN harvesting, RC4 downgrade ticket requests, offline hash extraction, and cracking analysis.
-- **[Post 4: Hardening: gMSA Migration & AES Enforcement](https://chakravyuha.tech/blog/post-4-hardening)** — Retiring legacy SPNs, KDS root key deployment, provisioning gMSA (`gmsa.sqlsvc`) with 120-character auto-rotating passwords, and Kerberos AES256 enforcement.
+- **[Post 0: Architecture & Design Decisions](https://blog.chakravyuha.tech/posts/post-0-architecture)** — Threat modeling, sizing constraints, 3-tier administrative segmentation, and why a custom domain was built over canned templates.
+- **[Post 1: Lab Build & Active Directory Deployment](https://blog.chakravyuha.tech/posts/post-1-lab-build)** — Deploying Windows Server 2022/2019, domain configuration, automated user provisioning, DNS debugging, and GPO troubleshooting.
+- **[Post 2: Detection Pipeline & Log Engineering](https://blog.chakravyuha.tech/posts/post-2-log-pipeline)** — Advanced audit policy configuration, native Wazuh agent telemetry forwarding, resolving OpenSearch disk-full index write locks, and pipeline validation.
+- **[Post 3: Attack Execution: Kerberoasting Deep Dive](https://blog.chakravyuha.tech/posts/post-3-kerberoasting)** — Kerberos TGS protocol mechanics, SPN harvesting, RC4 downgrade ticket requests, offline hash extraction, and cracking analysis.
+- **[Post 4: Hardening: gMSA Migration & AES Enforcement](https://blog.chakravyuha.tech/posts/post-4-hardening)** — Retiring legacy SPNs, KDS root key deployment, provisioning gMSA (`gmsa.sqlsvc`) with 120-character auto-rotating passwords, and Kerberos AES256 enforcement.
 
 ---
 

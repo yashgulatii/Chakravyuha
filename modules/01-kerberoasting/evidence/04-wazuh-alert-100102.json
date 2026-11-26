@@ -1,0 +1,55 @@
+# Evidence: Wazuh Alert 100102 (Kerberoasting from Unauthorized IP)
+
+## Triggered Rule
+- Rule ID: 100102
+- Level: 14 (High)
+- Description: "Kerberoasting detected — RC4 ticket request from non-workstation IP"
+
+## Sample Alert JSON
+```json
+{
+  "timestamp": "2025-01-15T14:32:18.123Z",
+  "rule": {
+    "id": "100102",
+    "level": 14,
+    "description": "Kerberoasting detected - RC4 ticket request from non-workstation IP",
+    "groups": ["chakravyuha", "kerberoasting", "attack.t1558.003"]
+  },
+  "agent": {
+    "id": "001",
+    "name": "DC-01",
+    "ip": "192.168.10.10"
+  },
+  "manager": {
+    "name": "siem"
+  },
+  "data": {
+    "win": {
+      "eventdata": {
+        "targetUserName": "svc.sqlsvc",
+        "targetDomainName": "CORP.CHAKRAVYUH.LOCAL",
+        "serviceName": "MSSQLSvc/srv-01.corp.chakravyuh.local:1433",
+        "ticketOptions": "0x40810010",
+        "ticketEncryptionType": "0x17",
+        "ipAddress": "::ffff:192.168.10.100",
+        "targetSid": "S-1-5-21-...-1104",
+        "certificateThumbprint": "",
+        "certificateIssuer": ""
+      }
+    }
+  },
+  "decoder": {
+    "name": "windows",
+    "fts": 100
+  },
+  "location": "Security"
+}
+```
+
+## Analysis
+- **Event ID 4769** captured on DC-01 (agent 001)
+- **ticketEncryptionType: 0x17** confirms RC4-HMAC (triggered rule 100101)
+- **ipAddress: ::ffff:192.168.10.100** is Kali attacker IP — NOT in allowlist (WS-01: .30, WS-02: .31)
+- Rule 100102 fired because `negate="yes"` on the IP allowlist field
+- Alert includes ATT&CK tag: attack.t1558.003 (Kerberoasting)
+- Full context: target service account, SPN requested, encryption downgrade

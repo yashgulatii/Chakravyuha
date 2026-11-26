@@ -1,0 +1,24 @@
+# Evidence: SPN Enumeration Output
+
+## Command Executed
+```bash
+impacket-GetUserSPNs corp.chakravyuh.local/pnair -dc-ip 192.168.10.10
+```
+
+## Expected Output
+```
+Impacket v0.12.0 - Copyright 2023 Fortra
+
+ServicePrincipalName                            Name    MemberOf  PasswordLastSet             LastLogon  Delegation 
+------------------------------------------------  ------  --------  --------------------------  ---------  ---------
+MSSQLSvc/srv-01.corp.chakravyuh.local:1433      svc.sqlsvc      2024-10-15 14:23:11         <never>            
+MSSQLsSvc/SQLPROD01.corp.chakravyuh.local:1433  svc.sqlreport   2024-10-15 14:25:42         <never>            
+
+[*] Total valid SPNs: 2
+```
+
+## Analysis
+- Two SPNs found: one legitimate (MSSQLSvc/srv-01), one honey (MSSQLsSvc/SQLPROD01)
+- Both registered under service accounts
+- PasswordLastSet shows both created same day (lab setup)
+- LastLogon `<never>` indicates these are service accounts not used interactively

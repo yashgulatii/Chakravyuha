@@ -24,7 +24,7 @@
 |-------------|--------------|
 | Domain user context | `CORP\pnair` (WS-01, Finance OU) |
 | Target SPN | `MSSQLSvc/srv-01.corp.chakravyuh.local:1433` |
-| Vulnerable account | `svc.sqlsvc` (password: `Welcome2023!`) |
+| Vulnerable account | `svc.sqlsvc` (password: `<redacted>`) |
 | Network access | Kali (192.168.10.100) → DC-01 (192.168.10.10) port 88/TCP |
 | Tools | Impacket `GetUserSPNs.py`, `hashcat` |
 
@@ -77,7 +77,7 @@ ServicePrincipalNames    : {MSSQLsSvc/SQLPROD01.corp.chakravyuh.local:1433}
 ```
 - SPN intentionally misspelled (`MSSQLsSvc` vs `MSSQLSvc`)
 - Host `SQLPROD01` does not exist
-- Password: `Reports2024!`
+- Password: `<redacted>`
 - Purpose: Alert on any Kerberoast attempt targeting this SPN
 
 ---

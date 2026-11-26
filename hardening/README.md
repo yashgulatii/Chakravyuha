@@ -6,7 +6,7 @@ Each module in this project ends with a hardening step, but not every fix that c
 
 Module 1 (Kerberoasting) hardened `svc.sqlsvc` in two distinct stages, applied in order:
 
-**Stage 1 — Mitigation.** `msDS-SupportedEncryptionTypes` set to `16` (AES256-only). This closes the fast, trivial version of the attack: RC4's key derivation is cheap to attack offline, AES256's is dramatically more expensive per guess. But the account's password was still human-chosen (`Welcome2023!` in this lab) and still guessable — AES256 makes that password slower to crack, not any less weak in principle. A well-resourced attacker with time and a decent wordlist can still get there, just more slowly.
+**Stage 1 — Mitigation.** `msDS-SupportedEncryptionTypes` set to `16` (AES256-only). This closes the fast, trivial version of the attack: RC4's key derivation is cheap to attack offline, AES256's is dramatically more expensive per guess. But the account's password was still human-chosen (`<redacted>` in this lab) and still guessable — AES256 makes that password slower to crack, not any less weak in principle. A well-resourced attacker with time and a decent wordlist can still get there, just more slowly.
 
 **Stage 2 — Fix.** Migrated the real SPN to a Group Managed Service Account (`gmsa.sqlsvc`). A gMSA's password is 120 random characters, generated and auto-rotated by Active Directory itself — no human ever knows or sets it. This doesn't slow the attack down; it removes the thing the attack depends on. There's no password to guess, because no person chose one.
 

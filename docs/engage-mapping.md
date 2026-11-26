@@ -9,7 +9,7 @@ This document maps each Chakravyuha lab module to its corresponding ATT&CK techn
 | 01 | T1558.003 | Kerberoasting | EAC0002 | **Credential** | `svc.sqlreport` with honey SPN `MSSQLsSvc/SQLPROD01.corp.chakravyuh.local:1433` | Lure attacker into requesting ticket for fake SQL service; detect via Rule 100102 |
 | 02 | T1558.004 | AS-REP Roasting | EAC0002 | **Credential** | `svc.asrep` (no pre-auth required) | Detect AS-REQ for accounts without pre-auth |
 | 03 | T1550.002 | Pass-the-Hash | EAC0004 | **Session** | Honey share `\\SRV-01\IT_Backups` with embedded NTLM hash in `passwords.xlsx` | Trigger PtH attempt; alert on anomalous Logon Type 3 from Kali IP |
-| 04 | T1550.003 | Pass-the-Ticket | EAC0004 | **Session** | Exported ticket for `svc.sqlreport` planted on WS-01 desktop | Detect ticket reuse from unauthorized host |
+| 04 | T1558.002 | Silver Ticket | EAC0004 | **Session** | Exported ticket for `svc.sqlreport` planted on WS-01 desktop | Detect ticket reuse from unauthorized host |
 | 05 | T1558.001 | Golden Ticket | EAC0003 | **Identity** | Fake `krbtgt` hash planted in `IT_credentials_backup.docx` | Detect forged tickets with abnormal lifetime/end-time |
 | 06 | T1003.006 | DCSync | EAC0001 | **Data** | Deception OU with fake privileged accounts | Detect Directory Replication requests from non-DC |
 | 07 | T1078.002 | BloodHound ACL Abuse | EAC0005 | **Privilege** | Over-permissive ACLs on `CN=Deception_Admins,OU=IT` | Detect ACL enumeration and abuse chains |
@@ -60,9 +60,9 @@ This document maps each Chakravyuha lab module to its corresponding ATT&CK techn
 
 | Account | Type | Password/Secret | Location Planted | Engage Activity |
 |---------|------|-----------------|------------------|-----------------|
-| `svc.sqlsvc` | Service (vulnerable) | `Welcome2023!` | SPN registered on DC | — (Target for remediation) |
+| `svc.sqlsvc` | Service (vulnerable) | `<redacted>` | SPN registered on DC | — (Target for remediation) |
 | `gmsa.sqlsvc` | gMSA (remediated) | Auto-rotated 120-char | SPN migrated from svc.sqlsvc | — (Defense) |
-| `svc.sqlreport` | Service (honey) | `Reports2024!` | Honey SPN on DC | EAC0002 - Credential |
+| `svc.sqlreport` | Service (honey) | `<redacted>` | Honey SPN on DC | EAC0002 - Credential |
 | `admin.backup` | User (canary) | `Backup#2025` | `C:\IT$\Scripts\backup-nightly.ps1` on WS-01 | EAC0001 - Data |
 | `svc.asrep` | User (honey) | No pre-auth required | AD Users & Computers | EAC0002 - Credential |
 | `krbtgt_fake` | Identity (fake) | N/A | `IT_credentials_backup.docx` on WS-01 | EAC0003 - Identity |

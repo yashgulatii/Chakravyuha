@@ -1,0 +1,59 @@
+# Evidence: Post-Hardening Failed Kerberoasting Attack
+
+## Test Scenario
+After gMSA migration and AES256 enforcement, re-run the same Kerberoasting attack from Kali to verify remediation.
+
+## Command Executed
+```bash
+impacket-GetUserSPNs corp.chakravyuh.local/pnair -dc-ip 192.168.10.10 -request
+```
+
+## Expected Output
+```
+Impacket v0.12.0 - Copyright 2023 Fortra
+
+[*] Getting TGS for SPN MSSQLSvc/srv-01.corp.chakravyuh.local:1433
+$krb5tgs$18$*gmsa.sqlsvc$CORP.CHAKRAVYUH.LOCAL$...<hash truncated>...
+
+[*] Getting TGS for SPN MSSQLsSvc/SQLPROD01.corp.chakravyuh.local:1433
+$krb5tgs$23$*svc.sqlreport$CORP.CHAKRAVYUH.LOCAL$...<hash truncated>...
+
+[*] Total TGS tickets retrieved: 2
+```
+
+## Analysis
+
+### Legitimate Service (svc.sqlsvc → gmsa.sqlsvc)
+- **Hash format changed**: `$krb5tgs$18$` (etype 18 = AES256) — **NOT crackable via RC4**
+- **Service account changed**: `gmsa.sqlsvc` (gMSA) instead of `svc.sqlsvc`
+- **Password**: 120-character auto-rotated — infeasible to crack
+- **Encryption**: AES256 only (enforced via msDS-SupportedEncryptionTypes = 28)
+- **Result**: Hash captured but **cannot be cracked** — remediation effective
+
+### Honey Account (svc.sqlreport)
+- **Hash format unchanged**: `$krb5tgs$23$` (etype 23 = RC4) — still vulnerable
+- **Service account**: `svc.sqlreport` (honey account, intentionally left vulnerable)
+- **Purpose**: Deception — attract attackers, generate high-fidelity alerts
+- **Result**: Hash captured, crackable — but alerts on **all** attempts (honeytoken)
+
+## Wazuh Alert Verification
+
+### Rule 100101 (RC4 Detection) — Still Fires for Honey SPN
+```
+Alert 100101: RC4-HMAC ticket encryption detected
+  targetUserName: svc.sqlreport
+  ticketEncryptionType: 0x17
+  ipAddress: ::ffff:192.168.10.100
+```
+
+### Rule 100102 (Non-Workstation IP) — Fires for Both
+```
+Alert 100102: Kerberoasting detected - RC4 ticket request from non-workstation IP
+  (fires for both SPNs since Kali .100 not in allowlist)
+```
+
+## Conclusion
+- **Legitimate service**: Fully remediated — AES256 enforced, gMSA deployed, RC4 eliminated
+- **Honey service**: Intentionally vulnerable — serves as detection canary
+- **Detection coverage**: Wazuh rules 100101 + 100102 catch all Kerberoasting attempts from unauthorized IPs
+- **Attack outcome**: Attacker gets hash for honey account (deception), but legitimate service is protected

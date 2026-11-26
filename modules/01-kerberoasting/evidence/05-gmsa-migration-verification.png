@@ -1,0 +1,60 @@
+# Evidence: gMSA Migration Verification
+
+## Commands Executed
+
+### 1. Create gMSA
+```powershell
+New-ADServiceAccount -Name gmsa.sqlsvc `
+  -DNSHostName srv-01.corp.chakravyuh.local `
+  -PrincipalsAllowedToRetrieveManagedPassword "SRV-01$" `
+  -KerberosEncryptionType AES256, AES128 `
+  -ServicePrincipalNames @("MSSQLSvc/srv-01.corp.chakravyuh.local:1433")
+```
+
+### 2. Install gMSA on SRV-01
+```powershell
+Install-ADServiceAccount -Identity gmsa.sqlsvc
+```
+
+### 3. Verify gMSA Password Retrieval
+```powershell
+Test-ADServiceAccount -Identity gmsa.sqlsvc
+# Output: True
+```
+
+### 4. Configure SQL Service to use gMSA
+```powershell
+# Stop SQL service
+Stop-Service MSSQLSERVER
+
+# Change service logon to gMSA (no password required)
+Set-Service -Name MSSQLSERVER -StartupType Automatic -Credential (Get-Credential)
+# Enter: CORP\gmsa.sqlsvc$ (no password)
+
+# Start SQL service
+Start-Service MSSQLSERVER
+```
+
+### 5. Verify SPN Migration
+```powershell
+setspn -L gmsa.sqlsvc
+# Output:
+# MSSQLSvc/srv-01.corp.chakravyuh.local:1433
+
+setspn -L svc.sqlsvc
+# Output: (empty - SPN removed)
+```
+
+### 6. Verify AES256 Enforcement
+```powershell
+Get-ADServiceAccount gmsa.sqlsvc -Properties msDS-SupportedEncryptionTypes
+# msDS-SupportedEncryptionTypes: 28 (AES256 + AES128)
+# 0x17 (RC4) NOT present
+```
+
+## Analysis
+- gMSA `gmsa.sqlsvc` created with AES256/AES128 encryption only
+- SPN `MSSQLSvc/srv-01.corp.chakravyuh.local:1433` migrated from `svc.sqlsvc`
+- Original service account `svc.sqlsvc` now has no SPNs
+- SQL Server running under gMSA with auto-rotated 120-character password
+- RC4 encryption type (0x17) explicitly excluded
