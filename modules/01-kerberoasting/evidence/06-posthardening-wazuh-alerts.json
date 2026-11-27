@@ -1,0 +1,35 @@
+{
+  "description": "Real pre/post-hardening Wazuh alert pair from the lab. These two alerts show the exact same account (svc.sqlsvc) before and after AES256-only enforcement was applied on 2026-09-24.",
+  "alerts": [
+    {
+      "rule_id": 100101,
+      "timestamp": "2026-09-24T04:45:34Z",
+      "description": "Kerberos RC4-HMAC ticket encryption detected (TicketEncryptionType=0x17) - potential Kerberoasting",
+      "level": 13,
+      "fields": {
+        "win.system.eventID": "4769",
+        "win.eventdata.targetUserName": "svc.sqlsvc",
+        "win.eventdata.serviceName": "svc.sqlsvc",
+        "win.eventdata.ticketEncryptionType": "0x17",
+        "win.eventdata.ipAddress": "::ffff:192.168.10.100",
+        "win.eventdata.ipPort": "48766"
+      },
+      "context": "PRE-hardening: Kerberoasting attack from Kali (192.168.10.100) against svc.sqlsvc using RC4 (0x17). This is the real attack that triggered the hardening response."
+    },
+    {
+      "rule_id": 100100,
+      "timestamp": "2026-09-24T07:38:59Z",
+      "description": "Kerberos service ticket requested (Event ID 4769) - diagnostic baseline",
+      "level": 12,
+      "fields": {
+        "win.system.eventID": "4769",
+        "win.eventdata.targetUserName": "svc.sqlsvc",
+        "win.eventdata.serviceName": "svc.sqlsvc",
+        "win.eventdata.ticketEncryptionType": "0x12",
+        "win.eventdata.ipAddress": "::ffff:192.168.10.100",
+        "win.eventdata.ipPort": "40992"
+      },
+      "context": "POST-hardening: Same account (svc.sqlsvc) now only accepts AES256 (0x12). Rule 100101 (RC4) no longer fires. Only diagnostic rule 100100 fires, confirming AES256-only enforcement is active."
+    }
+  ]
+}

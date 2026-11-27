@@ -169,7 +169,7 @@ This request **will trigger Wazuh Rule 100102** (source IP not in allowlist).
     <Task>14337</Task>
     <Opcode>0</Opcode>
     <Keywords>0x8020000000000000</Keywords>
-    <TimeCreated SystemTime='2026-10-19T14:31:45.1234567Z'/>
+    <TimeCreated SystemTime='2026-09-24T04:45:34.0000000Z'/>
     <EventRecordID>1245892</EventRecordID>
     <Correlation ActivityID='{8F3E2A1C-4B7D-4E9F-A1C2-3D4E5F6A7B8C}'/>
     <Execution ProcessID=512 ThreadID=3142/>
@@ -181,14 +181,12 @@ This request **will trigger Wazuh Rule 100102** (source IP not in allowlist).
     <Data Name='TargetUserName'>svc.sqlsvc</Data>
     <Data Name='TargetDomainName'>CORP.CHAKRAVYUH.LOCAL</Data>
     <Data Name='TargetSid'>S-1-5-21-3624158742-1234567890-1234567890-1104</Data>
-    <Data Name='ServiceName'>MSSQLSvc/srv-01.corp.chakravyuh.local:1433</Data>
+    <Data Name='ServiceName'>svc.sqlsvc</Data>
     <Data Name='ServiceSid'>S-1-5-21-3624158742-1234567890-1234567890-1104</Data>
     <Data Name='TicketOptions'>0x40810000</Data>
     <Data Name='TicketEncryptionType'>0x17</Data>
     <Data Name='IpAddress'>::ffff:192.168.10.100</Data>
-    <Data Name='IpPort'>54321</Data>
-    <Data Name='CertificateThumbprint'/>
-    <Data Name='PreAuthType'>0</Data>
+    <Data Name='IpPort'>48766</Data>
   </EventData>
 </Event>
 ```
@@ -198,9 +196,10 @@ This request **will trigger Wazuh Rule 100102** (source IP not in allowlist).
 |-------|-------|--------------|
 | `EventID` | 4769 | Kerberos TGS request |
 | `TargetUserName` | `svc.sqlsvc` | Service account targeted |
-| `ServiceName` | `MSSQLSvc/srv-01...:1433` | SPN being requested |
+| `ServiceName` | `svc.sqlsvc` | **Plain account name** (not full SPN string) |
 | `TicketEncryptionType` | `0x17` | **RC4-HMAC** — downgrade indicator |
 | `IpAddress` | `::ffff:192.168.10.100` | **IPv6-mapped Kali IP** — not in allowlist |
+| `IpPort` | `48766` | Real captured source port |
 
 ### 4.2 Raw Event ID 4769 — Benign from WS-01 (192.168.10.30)
 
@@ -224,41 +223,7 @@ Computer accounts (e.g., `WS-01$`, `SRV-01$`) also generate 4769 events when aut
 
 ### 5.1 Sigma Rule — `detections/sigma/kerberoasting_rc4_4769.yml`
 
-```yaml
-title: Kerberoasting RC4-HMAC Downgrade Detection (Event ID 4769)
-id: 7c9a8f2e-4b1d-4e8f-9a2c-3d4e5f6a7b8c
-status: test
-description: |
-  Detects Kerberos service ticket requests (Event ID 4769) where the ticket
-  encryption type is RC4-HMAC (0x17), indicating a potential Kerberoasting attack
-  or legacy encryption downgrade. Excludes requests from authorized workstations.
-author: Yash Gulati
-date: 2026/10/19
-references:
-  - https://attack.mitre.org/techniques/T1558/003/
-  - https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4769
-tags:
-  - attack.credential_access
-  - attack.t1558.003
-  - detection.emerging_threats
-logsource:
-  product: windows
-  service: security
-detection:
-  selection_base:
-    EventID: 4769
-  selection_rc4:
-    TicketEncryptionType: '0x17'
-  filter_known_workstations:
-    IpAddress:
-      - '::ffff:192.168.10.30'
-      - '::ffff:192.168.10.31'
-  condition: selection_base and selection_rc4 and not filter_known_workstations
-falsepositives:
-  - Legacy applications forcing RC4-HMAC (rare in modern environments)
-  - Machine account requests if not properly filtered (handled by allowlist)
-level: high
-```
+The canonical Sigma rule lives at `detections/sigma/kerberoasting_rc4_4769.yml`. The embedded YAML below was removed to eliminate duplication; see the file for the current version.
 
 **Logic Walkthrough:**
 1. `selection_base` — Capture all Event ID 4769 (TGS requests)
@@ -268,39 +233,7 @@ level: high
 
 ### 5.2 Wazuh Rule Chain — `detections/wazuh/local_rules.xml`
 
-```xml
-<group name="kerberoasting,windows,credential_access">
-  <!-- Rule 100100: Diagnostic baseline - all 4769 events -->
-  <rule id="100100" level="12">
-    <if_sid>60112</if_sid>
-    <field name="win.system.eventID">^4769$</field>
-    <description>Kerberos service ticket requested (Event ID 4769) - account: $(win.eventdata.targetUserName), service: $(win.eventdata.serviceName)</description>
-    <mitre>
-      <id>T1558.003</id>
-    </mitre>
-  </rule>
-
-  <!-- Rule 100101: RC4-HMAC ticket encryption detected -->
-  <rule id="100101" level="13">
-    <if_sid>100100</if_sid>
-    <field name="win.eventdata.ticketEncryptionType">^0x17$</field>
-    <description>RC4-HMAC ticket encryption detected (Kerberoasting indicator) - account: $(win.eventdata.targetUserName), service: $(win.eventdata.serviceName), srcip: $(win.eventdata.ipAddress)</description>
-    <mitre>
-      <id>T1558.003</id>
-    </mitre>
-  </rule>
-
-  <!-- Rule 100102: RC4 from unauthorized workstation (high fidelity) -->
-  <rule id="100102" level="14">
-    <if_sid>100101</if_sid>
-    <field name="win.eventdata.ipAddress" type="pcre2">^::ffff:192\.168\.10\.(30|31)$</field>
-    <description>Kerberoasting attack detected - RC4 ticket requested from unauthorized workstation - account: $(win.eventdata.targetUserName), service: $(win.eventdata.serviceName), attacker_ip: $(win.eventdata.ipAddress)</description>
-    <mitre>
-      <id>T1558.003</id>
-    </mitre>
-  </rule>
-</group>
-```
+The canonical Wazuh rule file lives at `detections/wazuh/local_rules.xml`. The embedded XML below was removed to eliminate duplication; see the file for the current version.
 
 **Rule Chain Logic:**
 | Rule | Level | Trigger | Purpose |
@@ -312,7 +245,7 @@ level: high
 **Why Negated PCRE2 on Rule 100102?**
 - Wazuh rules use **positive matching** by default
 - To exclude known-good IPs, we match the **opposite**: alert when IP does **NOT** match allowlist
-- `type="pcre2"` with `^::ffff:192\.168\.10\.(30|31)$` — if this matches, rule **does not fire**
+- `negate="yes"` with `^::ffff:192\.168\.10\.(30|31)$` — if this matches (authorized IP), rule **does not fire**
 - Kali (`.100`) fails the match → rule fires
 
 ### 5.3 Alert Output Example (Rule 100102)
@@ -509,6 +442,8 @@ PasswordLastSet             : 10/17/2026 9:23:24 AM
 ---
 
 ## 8. Validation (Post-Hardening Attack Re-Run)
+
+> **Real Evidence:** See [modules/01-kerberoasting/evidence/06-posthardening-wazuh-alerts.json](../evidence/06-posthardening-wazuh-alerts.json) for the actual pre/post-hardening Wazuh alert pair (Rule 100101 RC4 → Rule 100100 AES256) captured on 2026-09-24.
 
 ### 8.1 Test 1: Kerberoast Against Hardened `svc.sqlsvc`
 ```bash
