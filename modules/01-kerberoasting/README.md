@@ -488,11 +488,12 @@ Get-WmiObject Win32_Service -Filter "Name='MSSQLSERVER'" | Select StartName
 ### 7.6 Step 5: Verify gMSA Password Rotation
 ```powershell
 # On DC-01
-Get-ADServiceAccount gmsa.sqlsvc -Properties msDS-ManagedPasswordInterval,msDS-ManagedPasswordLastSet
+Get-ADServiceAccount gmsa.sqlsvc -Properties PasswordLastSet, msDS-ManagedPasswordInterval
 
 # Output:
-msDS-ManagedPasswordInterval : 30.00:00:00   # 30 days
-msDS-ManagedPasswordLastSet  : 10/19/2026 14:45:00
+Enabled                     : True
+msDS-ManagedPasswordInterval : 30
+PasswordLastSet             : 10/17/2026 9:23:24 AM
 ```
 
 ### 7.7 Step 6: Domain-Wide RC4 Elimination (GPO)
