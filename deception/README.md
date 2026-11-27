@@ -8,11 +8,11 @@ That framing came out of a direct conversation with a red-team practitioner (Har
 
 ## What's deployed
 
-**`svc.sqlreport`** — the lab's one honeypot account. SPN registered (`MSSQLSvc/SQLPROD01.corp.chakravyuh.local:1433`) as Kerberoasting bait, placed in the same OU as the real `svc.sqlsvc` rather than isolated in a dedicated "honey" OU — a standalone-looking "honeypot" account is itself a tell. The name was deliberately chosen to sit alongside the real `svc.sqlsvc` under the same naming convention, closer to a plausible sibling service account than a generic decoy name would be.
+**`svc.sqlreport`** — the lab's one honeypot account. SPN registered (`MSSQLSvc/SQLPROD01.corp.chakravyuh.local:1433`) as Kerberoasting bait, placed in the same OU as the real `svc.sqlsvc` rather than isolated in a dedicated "honey" OU — a standalone-looking "honeypot" account is itself a tell. The name was deliberately chosen to sit alongside the real `svc.sqlsvc` under the same naming convention, closer to a plausible sibling service account than a generic decoy name would be. The account was created after Module 1's initial run (2026-10-23), not before.
 
-**`admin.backup`** — a seeded-credential bait account, placed in the Tier 1 admin OU alongside genuinely privileged accounts rather than isolated. The credential is seeded in a script file (`backup-nightly.ps1` on SRV-01) rather than a plain text file — a script is a more believable place to find a "forgotten" credential than an obvious notes file.
-
-**Canary tokens** — two placed: one in SYSVOL (`passwords.xlsx`), one on WS-01's desktop (`IT_credentials_backup.docx`). Filenames chosen to read as plausible real loot, not as labeled bait.
+**Canary tokens / filler bait** — two real artifacts exist:
+- `IT_credentials_backup.pdf` on WS-01 desktop (`C:\Users\pnair\Desktop\IT_credentials_backup.pdf`, CreationTime 2026-07-01 12:54:45). Genuinely predates the Module 1 attack window (Sep 2026), so it was placed before the attack as the Readiness Gate requires.
+- `employees.csv` on DC-01 (`C:\Users\Administrator\employees.csv`, CreationTime 2026-06-28 13:51:57). Generated via canarytokens.org and placed before the attack window. **Known limitation:** the current file on disk is plain-text CSV with a UTF-8 BOM (first byte 0xEF); no embedded callback mechanism exists in the file itself, and no companion `desktop.ini` or other folder-level canary was found. An earlier test reportedly triggered an alert, but no technical mechanism for that alert could be verified in this pass. Recommend re-generating and re-testing the token before claiming it as a verified tripwire in any blog post.
 
 ## Design notes worth recording
 

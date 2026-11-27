@@ -3,7 +3,7 @@
 [![Chakravyuha Project Website](https://img.shields.io/badge/Project-chakravyuha.tech-blue?style=flat-square)](https://chakravyuha.tech)
 [![MIT License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
 [![MITRE ATT&CK](https://img.shields.io/badge/ATT%26CK-T1558.003-red?style=flat-square)](https://attack.mitre.org/techniques/T1558/003/)
-[![MITRE Engage](https://img.shields.io/badge/Engage-EAC0004-orange?style=flat-square)](docs/engage-mapping.md)
+[![MITRE Engage](https://img.shields.io/badge/Engage-EAC0002-orange?style=flat-square)](docs/engage-mapping.md)
 
 A purple-team Active Directory lab proving offense, defense, and architecture together — not just an attack showcase. Every technique follows **Attack → Detect → Respond → Harden**, integrated with a built-in deception layer, custom Sigma/Wazuh detection rules written from scratch, and enterprise remediation via Group Managed Service Accounts (gMSA).
 
@@ -77,7 +77,7 @@ Every module follows a rigorous 8-section engineering framework: **Executive Sum
 
 ## Core Engineering Principles
 
-- **Deception Layer Built-in from Day One:** Decoy service accounts (`svc.sqlreport`), fake SPNs (`MSSQLsSvc/SQLPROD01`), and seeded bait credentials (`C:\IT$\Scripts\backup-nightly.ps1`) sit alongside production assets. Attackers scanning or requesting tickets for lure accounts trigger zero-false-positive alerts before touching production data. See [`deception/README.md`](deception/README.md) and [`docs/engage-mapping.md`](docs/engage-mapping.md).
+- **Deception Layer Built-in from Day One:** Decoy service accounts (`svc.sqlreport`), fake SPNs (`MSSQLsSvc/SQLPROD01`), and planted bait artifacts (`IT_credentials_backup.pdf` on WS-01, `employees.csv` on DC-01) sit alongside production assets. Attackers scanning or requesting tickets for lure accounts trigger zero-false-positive alerts before touching production data. See [`deception/README.md`](deception/README.md) and [`docs/engage-mapping.md`](docs/engage-mapping.md).
 - **First-Principles Detection Engineering:** Detection rules are not copied from vendor bundles; they are written by analyzing raw Windows event structures (`EventID 4769`, `TicketEncryptionType: 0x17`, `ServiceName`). Every rule includes both Sigma format for cross-platform portability and native Wazuh XML definitions. See [`detections/README.md`](detections/README.md).
 - **Enterprise-Grade Remediation:** Rather than applying temporary mitigations, root causes are fixed using modern Active Directory primitives. For service account abuse, traditional accounts are migrated to Group Managed Service Accounts (gMSA) featuring 120-character auto-rotated cryptographically secure passwords and Kerberos AES256 enforcement. See [`hardening/README.md`](hardening/README.md).
 - **Strict Three-Tier Administration:** Tier 0 (`adm.t0.yash`), Tier 1 (`adm.t1.yash`), and Tier 2 (`adm.t2.yash`) credentials never cross tier boundaries, preventing credential dumping and lateral traversal across the domain. See [`decisions.md`](decisions.md).

@@ -1,5 +1,6 @@
 <group name="chakravyuha,kerberoasting">
 
+  <!-- TODO: verify this matches the live SIEM export; re-export via scp from /var/ossec/etc/rules/local_rules.xml and replace if it differs -->
   <!--
     Custom Wazuh rules for Chakravyuha AD Purple Team Lab - Module 1: Kerberoasting
     These rules implement the detection logic for Kerberos service ticket requests (Event ID 4769)
