@@ -431,7 +431,7 @@ Set-ADUser svc.sqlsvc -KerberosEncryptionType AES256
 
 # Verify
 Get-ADUser svc.sqlsvc -Properties msDS-SupportedEncryptionTypes
-# Output: msDS-SupportedEncryptionTypes = 28 (0x1C = AES256 only)
+# Output: msDS-SupportedEncryptionTypes = 16 (AES256 only)
 ```
 
 **Effect:** KDC will **refuse** RC4 ticket requests for this account. Returns `KRB_ERR_ETYPE_NOSUPP` (encryption type not supported).

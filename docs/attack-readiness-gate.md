@@ -71,7 +71,7 @@ This document defines the pre-attack verification checklist that must pass befor
 
 | Check | Command / Verification | Pass Criteria |
 |-------|------------------------|---------------|
-| **4.1** `svc.sqlsvc` `msDS-SupportedEncryptionTypes` = 28 (AES256 only) | `Get-ADUser svc.sqlsvc -Properties msDS-SupportedEncryptionTypes` | Value = `28` (0x1C = AES256 only) |
+| **4.1** `svc.sqlsvc` `msDS-SupportedEncryptionTypes` = 16 (AES256 only) | `Get-ADUser svc.sqlsvc -Properties msDS-SupportedEncryptionTypes` | Value = `16` (AES256 only) |
 | **4.2** SPN `MSSQLSvc/srv-01.corp.chakravyuh.local:1433` moved to `gmsa.sqlsvc` | `setspn -L gmsa.sqlsvc` | SPN listed under gMSA, NOT under `svc.sqlsvc` |
 | **4.3** `gmsa.sqlsvc` password auto-rotation configured | `Get-ADServiceAccount gmsa.sqlsvc -Properties msDS-ManagedPasswordInterval` | Interval = 30 days (default) |
 | **4.4** Kerberoast against `svc.sqlsvc` returns **no RC4 ticket** | `Rubeus.exe kerberoast /domain:CORP.CHAKRAVYUH.LOCAL /user:svc.sqlsvc` | Ticket encryption = `0x12` (AES256) or attack fails |
@@ -79,7 +79,7 @@ This document defines the pre-attack verification checklist that must pass befor
 | **4.6** Rule 100102 still fires for honey account `svc.sqlreport` | `Rubeus.exe kerberoast /domain:CORP.CHAKRAVYUH.LOCAL /user:svc.sqlreport` from Kali | Rule 100102 alert generated — deception still active |
 
 **Evidence Required:**
-- `msDS-SupportedEncryptionTypes` output showing `28`
+- `msDS-SupportedEncryptionTypes` output showing `16`
 - `setspn -L` output for both accounts
 - Rubeus output showing AES256 ticket for `svc.sqlsvc` (no RC4)
 - Wazuh alert for `svc.sqlreport` confirming deception survives hardening
