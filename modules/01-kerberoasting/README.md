@@ -150,6 +150,8 @@ impacket-GetUserSPNs corp.chakravyuh.local/pnair -dc-ip 192.168.10.10 -request -
 
 This request **will trigger Wazuh Rule 100102** (source IP not in allowlist).
 
+**Real Evidence:** See [deception/evidence/01-wazuh-alert-100102-honeypot.json](../../deception/evidence/01-wazuh-alert-100102-honeypot.json) for the actual honeypot trigger alert (Rule 100102, Level 14) captured on 2026-10-23.
+
 ---
 
 ## 4. Telemetry Generated

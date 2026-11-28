@@ -10,9 +10,16 @@ That framing came out of a direct conversation with a red-team practitioner (Har
 
 **`svc.sqlreport`** — the lab's one honeypot account. SPN registered (`MSSQLSvc/SQLPROD01.corp.chakravyuh.local:1433`) as Kerberoasting bait, placed in the same OU as the real `svc.sqlsvc` rather than isolated in a dedicated "honey" OU — a standalone-looking "honeypot" account is itself a tell. The name was deliberately chosen to sit alongside the real `svc.sqlsvc` under the same naming convention, closer to a plausible sibling service account than a generic decoy name would be. The account was created after Module 1's initial run (2026-10-23), not before.
 
+**Evidence:** [deception/evidence/01-wazuh-alert-100102-honeypot.json](evidence/01-wazuh-alert-100102-honeypot.json) — actual honeypot trigger alert (Rule 100102, Level 14) captured 2026-10-23.
+
 **Canary tokens / filler bait** — two real artifacts exist:
 - `IT_credentials_backup.pdf` on WS-01 desktop (`C:\Users\pnair\Desktop\IT_credentials_backup.pdf`, CreationTime 2026-07-01 12:54:45). Genuinely predates the Module 1 attack window (Sep 2026), so it was placed before the attack as the Readiness Gate requires.
 - `employees.csv` on DC-01 (`C:\Users\Administrator\employees.csv`, CreationTime 2026-06-28 13:51:57). Generated via canarytokens.org and placed before the attack window. **Known limitation:** the current file on disk is plain-text CSV with a UTF-8 BOM (first byte 0xEF); no embedded callback mechanism exists in the file itself, and no companion `desktop.ini` or other folder-level canary was found. An earlier test reportedly triggered an alert, but no technical mechanism for that alert could be verified in this pass. Recommend re-generating and re-testing the token before claiming it as a verified tripwire in any blog post.
+
+**Evidence:**
+- [deception/evidence/02-employees-csv-folder-listing.png](evidence/02-employees-csv-folder-listing.png) — folder listing showing employees.csv on DC-01
+- [deception/evidence/03-employees-csv-no-companion-mechanism.png](evidence/03-employees-csv-no-companion-mechanism.png) — verification of no companion mechanism (**Known limitation:** mechanism unverified)
+- [deception/evidence/04-it-credentials-backup-desktop.png](evidence/04-it-credentials-backup-desktop.png) — desktop screenshot showing IT_credentials_backup.pdf on WS-01
 
 ## Design notes worth recording
 
