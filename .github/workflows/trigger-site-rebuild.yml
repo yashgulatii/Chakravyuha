@@ -1,0 +1,25 @@
+name: Trigger Site Rebuild
+
+on:
+  push:
+    paths:
+      - 'modules.yml'
+      - 'modules/**/README.md'
+      - 'docs/**'
+      - 'decisions.md'
+      - 'deception/**'
+      - 'hardening/**'
+      - 'detections/**'
+
+jobs:
+  trigger-rebuild:
+    name: Trigger chakravyuha.tech rebuild
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger workflow in chakravyuha.tech repo
+        uses: peter-evans/repository-dispatch@v3
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          repository: yashgulatii/Chakravyuha-Web
+          event-type: rebuild-site
+          client-payload: '{"ref": "${{ github.ref }}", "sha": "${{ github.sha }}"}'
