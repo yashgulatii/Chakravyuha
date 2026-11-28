@@ -1,35 +1,67 @@
 {
-  "description": "Real pre/post-hardening Wazuh alert pair from the lab. These two alerts show the exact same account (svc.sqlsvc) before and after AES256-only enforcement was applied on 2026-09-24.",
-  "alerts": [
-    {
-      "rule_id": 100101,
-      "timestamp": "2026-09-24T04:45:34Z",
-      "description": "Kerberos RC4-HMAC ticket encryption detected (TicketEncryptionType=0x17) - potential Kerberoasting",
-      "level": 13,
-      "fields": {
-        "win.system.eventID": "4769",
-        "win.eventdata.targetUserName": "svc.sqlsvc",
-        "win.eventdata.serviceName": "svc.sqlsvc",
-        "win.eventdata.ticketEncryptionType": "0x17",
-        "win.eventdata.ipAddress": "::ffff:192.168.10.100",
-        "win.eventdata.ipPort": "48766"
+  "description": "Real Wazuh/OpenSearch alert pair for svc.sqlsvc, both triggered by the same requester (pnair, 192.168.10.100), ~3 hours apart on 2026-09-24. Together they are the pre/post evidence for the AES256-only hardening step (Module 1, section 7.2). Before: rule 100101 fires on an RC4 (0x17) ticket request. After: only the diagnostic rule 100100 fires, because the ticket now returns AES256 (0x12) - RC4 is no longer offered, so the Kerberoasting-specific rule 100101 does not trigger.",
+
+  "pre_hardening_alert": {
+    "_index": "wazuh-alerts-4.x-2026.09.24",
+    "_id": "xwu70aAB3RX3CR95z2Tr",
+    "_source": {
+      "agent": { "ip": "192.168.10.10", "name": "DC-01", "id": "011" },
+      "data": {
+        "win": {
+          "eventdata": {
+            "targetUserName": "pnair@CORP.CHAKRAVYUH.LOCAL",
+            "ipAddress": "::ffff:192.168.10.100",
+            "ipPort": "48766",
+            "serviceName": "svc.sqlsvc",
+            "ticketEncryptionType": "0x17",
+            "status": "0x0"
+          },
+          "system": {
+            "eventID": "4769",
+            "systemTime": "2026-09-24T04:45:34.8443388Z",
+            "computer": "DC-01.corp.chakravyuh.local"
+          }
+        }
       },
-      "context": "PRE-hardening: Kerberoasting attack from Kali (192.168.10.100) against svc.sqlsvc using RC4 (0x17). This is the real attack that triggered the hardening response."
-    },
-    {
-      "rule_id": 100100,
-      "timestamp": "2026-09-24T07:38:59Z",
-      "description": "Kerberos service ticket requested (Event ID 4769) - diagnostic baseline",
-      "level": 12,
-      "fields": {
-        "win.system.eventID": "4769",
-        "win.eventdata.targetUserName": "svc.sqlsvc",
-        "win.eventdata.serviceName": "svc.sqlsvc",
-        "win.eventdata.ticketEncryptionType": "0x12",
-        "win.eventdata.ipAddress": "::ffff:192.168.10.100",
-        "win.eventdata.ipPort": "40992"
+      "rule": {
+        "level": 13,
+        "description": "Kerberoasting Alert: TGS-REQ with RC4 encryption (0x17) - Possible offline password cracking attempt",
+        "id": "100101",
+        "mitre": { "technique": ["Kerberoasting"], "id": ["T1558.003"], "tactic": ["Credential Access"] }
       },
-      "context": "POST-hardening: Same account (svc.sqlsvc) now only accepts AES256 (0x12). Rule 100101 (RC4) no longer fires. Only diagnostic rule 100100 fires, confirming AES256-only enforcement is active."
+      "timestamp": "2026-09-24T04:45:36.078+0000"
     }
-  ]
+  },
+
+  "post_hardening_alert": {
+    "_index": "wazuh-alerts-4.x-2026.09.24",
+    "_id": "XQta0qAB3RX3CR95jrfm",
+    "_source": {
+      "agent": { "ip": "192.168.10.10", "name": "DC-01", "id": "011" },
+      "data": {
+        "win": {
+          "eventdata": {
+            "targetUserName": "pnair@CORP.CHAKRAVYUH.LOCAL",
+            "ipAddress": "::ffff:192.168.10.100",
+            "ipPort": "40992",
+            "serviceName": "svc.sqlsvc",
+            "ticketEncryptionType": "0x12",
+            "status": "0x0"
+          },
+          "system": {
+            "eventID": "4769",
+            "systemTime": "2026-09-24T07:38:59.8083877Z",
+            "computer": "DC-01.corp.chakravyuh.local"
+          }
+        }
+      },
+      "rule": {
+        "level": 12,
+        "description": "DIAGNOSTIC: Kerberos Service Ticket Request (4769) detected",
+        "id": "100100",
+        "mitre": { "technique": ["Kerberoasting"], "id": ["T1558.003"], "tactic": ["Credential Access"] }
+      },
+      "timestamp": "2026-09-24T07:39:01.193+0000"
+    }
+  }
 }

@@ -1,0 +1,82 @@
+{
+  "_index": "wazuh-alerts-4.x-2026.09.24",
+  "_id": "xwu70aAB3RX3CR95z2Tr",
+  "_version": 1,
+  "_score": null,
+  "_source": {
+    "input": {
+      "type": "log"
+    },
+    "agent": {
+      "ip": "192.168.10.10",
+      "name": "DC-01",
+      "id": "011"
+    },
+    "manager": {
+      "name": "siem"
+    },
+    "data": {
+      "win": {
+        "eventdata": {
+          "logonGuid": "{98398a7b-e6b2-f1ab-532e-83fc4b0fe43a}",
+          "targetUserName": "pnair@CORP.CHAKRAVYUH.LOCAL",
+          "ticketOptions": "0x40810010",
+          "ipPort": "48766",
+          "ipAddress": "::ffff:192.168.10.100",
+          "targetDomainName": "CORP.CHAKRAVYUH.LOCAL",
+          "serviceSid": "S-1-5-21-1000695930-4139050859-3890433851-1104",
+          "serviceName": "svc.sqlsvc",
+          "ticketEncryptionType": "0x17",
+          "status": "0x0"
+        },
+        "system": {
+          "eventID": "4769",
+          "keywords": "0x8020000000000000",
+          "providerGuid": "{54849625-5478-4994-a5ba-3e3b0328c30d}",
+          "level": "0",
+          "channel": "Security",
+          "opcode": "0",
+          "version": "0",
+          "systemTime": "2026-09-24T04:45:34.8443388Z",
+          "eventRecordID": "19751",
+          "threadID": "2540",
+          "computer": "DC-01.corp.chakravyuh.local",
+          "task": "14337",
+          "processID": "712",
+          "severityValue": "AUDIT_SUCCESS",
+          "providerName": "Microsoft-Windows-Security-Auditing"
+        }
+      }
+    },
+    "rule": {
+      "firedtimes": 1,
+      "mail": true,
+      "level": 13,
+      "description": "Kerberoasting Alert: TGS-REQ with RC4 encryption (0x17) - Possible offline password cracking attempt",
+      "groups": [
+        "local",
+        "windows",
+        "kerberos",
+        "windows_security",
+        "kerberoasting",
+        "t1558.003"
+      ],
+      "mitre": {
+        "technique": ["Kerberoasting"],
+        "id": ["T1558.003"],
+        "tactic": ["Credential Access"]
+      },
+      "id": "100101"
+    },
+    "location": "EventChannel",
+    "decoder": {
+      "name": "windows_eventchannel"
+    },
+    "id": "1790225136.2130200",
+    "timestamp": "2026-09-24T04:45:36.078+0000"
+  },
+  "fields": {
+    "timestamp": ["2026-09-24T04:45:36.078Z"]
+  },
+  "sort": [1790225136078]
+}

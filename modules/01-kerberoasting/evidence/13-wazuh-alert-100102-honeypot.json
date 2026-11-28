@@ -1,0 +1,32 @@
+{
+  "description": "Real Wazuh/OpenSearch alert confirming the svc.sqlreport honey-account SPN fires on request. This is the manual verification trigger for the deception layer (see decisions.md for the honest note that this honeypot was added and verified AFTER Module 1's main attack, not before it, contrary to the Attack Readiness Gate's stated rule). Belongs with the deception-layer / honey-account test evidence, not with Module 1's core Kerberoasting attack evidence.",
+  "_index": "wazuh-alerts-4.x-2026.10.23",
+  "_id": "2XqNaKEBWs9JEq2V27Qe",
+  "_source": {
+    "agent": { "ip": "192.168.10.10", "name": "DC-01", "id": "011" },
+    "data": {
+      "win": {
+        "eventdata": {
+          "targetUserName": "rdesai@CORP.CHAKRAVYUH.LOCAL",
+          "ipAddress": "::ffff:192.168.10.100",
+          "ipPort": "47298",
+          "serviceName": "svc.sqlreport",
+          "ticketEncryptionType": "0x17",
+          "status": "0x0"
+        },
+        "system": {
+          "eventID": "4769",
+          "systemTime": "2026-10-23T11:37:13.5580574Z",
+          "computer": "DC-01.corp.chakravyuh.local"
+        }
+      }
+    },
+    "rule": {
+      "level": 14,
+      "description": "Kerberoasting from non-workstation IP - Likely attacker tool (Kali)",
+      "id": "100102",
+      "mitre": { "technique": ["Kerberoasting"], "id": ["T1558.003"], "tactic": ["Credential Access"] }
+    },
+    "timestamp": "2026-10-23T11:38:06.129+0000"
+  }
+}
