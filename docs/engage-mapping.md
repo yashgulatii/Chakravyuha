@@ -4,6 +4,8 @@ This document maps each Chakravyuha lab module to its corresponding ATT&CK techn
 
 ## Mapping Table
 
+> **Disclaimer:** Module 01's deception asset (`svc.sqlreport`) is deployed and verified, though not before Module 1 ran — see decisions.md. The deception assets listed for Modules 02-09 below are planned design intent and have not been built yet.
+
 | Module | ATT&CK Technique | Technique Name | Engage Activity ID | Engage Activity Name | Deception Asset Deployed | Operational Goal |
 |--------|------------------|----------------|--------------------|----------------------|--------------------------|------------------|
 | 01 | T1558.003 | Kerberoasting | EAC0002 | **Credential** | `svc.sqlreport` with honey SPN `MSSQLsSvc/SQLPROD01.corp.chakravyuh.local:1433` | Lure attacker into requesting ticket for fake SQL service; detect via Rule 100102 |
