@@ -5,18 +5,22 @@ on:
     paths:
       - 'modules.yml'
       - 'modules/**/README.md'
-      - 'docs/**'
+      - 'docs/**/*.md'
       - 'decisions.md'
-      - 'deception/**'
-      - 'hardening/**'
-      - 'detections/**'
+      - 'README.md'
+      - 'detections/**/*.yml'
+      - 'detections/**/*.yaml'
+      - 'detections/**/*.xml'
+      - 'deception/**/*.md'
+      - 'hardening/**/*.md'
+  workflow_dispatch:
 
 jobs:
   trigger-rebuild:
     name: Trigger chakravyuha.tech rebuild
     runs-on: ubuntu-latest
     steps:
-      - name: Trigger workflow in chakravyuha.tech repo
+      - name: Trigger site rebuild via repository_dispatch
         uses: peter-evans/repository-dispatch@v3
         with:
           token: ${{ secrets.SITE_REBUILD_TOKEN }}
