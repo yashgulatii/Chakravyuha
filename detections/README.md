@@ -6,8 +6,8 @@ This directory contains all custom detection rules developed for the Chakravyuha
 
 | Rule File | ATT&CK ID | Technique | Event ID | Log Source | Status | Date Tested | Wazuh Rule ID |
 |-----------|-----------|-----------|----------|------------|--------|-------------|---------------|
-| `sigma/kerberoasting_rc4_4769.yml` | T1558.003 | Kerberoasting | 4769 | Windows Security | **Validated** | 2026-10-19 | 100101, 100102 |
-| `wazuh/local_rules.xml` | T1558.003 | Kerberoasting | 4769 | Windows Security | **Validated** | 2026-10-19 | 100100, 100101, 100102 |
+| `sigma/kerberoasting_rc4_4769.yml` | T1558.003 | Kerberoasting | 4769 | Windows Security | **Validated** | 2026-09-24 | 100101, 100102 |
+| `wazuh/local_rules.xml` | T1558.003 | Kerberoasting | 4769 | Windows Security | **Validated** | 2026-09-24 | 100100, 100101, 100102 |
 
 ## Rule Details
 
