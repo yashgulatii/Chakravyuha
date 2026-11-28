@@ -19,7 +19,7 @@ jobs:
       - name: Trigger workflow in chakravyuha.tech repo
         uses: peter-evans/repository-dispatch@v3
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.SITE_REBUILD_TOKEN }}
           repository: yashgulatii/Chakravyuha-Web
           event-type: rebuild-site
           client-payload: '{"ref": "${{ github.ref }}", "sha": "${{ github.sha }}"}'
