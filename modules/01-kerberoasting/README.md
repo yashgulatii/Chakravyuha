@@ -169,21 +169,20 @@ This request **will trigger Wazuh Rule 100102** (source IP not in allowlist).
     <Task>14337</Task>
     <Opcode>0</Opcode>
     <Keywords>0x8020000000000000</Keywords>
-    <TimeCreated SystemTime='2026-09-24T04:45:34.0000000Z'/>
-    <EventRecordID>1245892</EventRecordID>
-    <Correlation ActivityID='{8F3E2A1C-4B7D-4E9F-A1C2-3D4E5F6A7B8C}'/>
-    <Execution ProcessID=512 ThreadID=3142/>
+        <TimeCreated SystemTime='2026-09-24T04:45:34.8443388Z'/>
+        <EventRecordID>19751</EventRecordID>
+        <Execution ProcessID='712' ThreadID='2540'/>
     <Channel>Security</Channel>
-    <Computer>DC-01.CORP.CHAKRAVYUH.LOCAL</Computer>
+        <Computer>DC-01.corp.chakravyuh.local</Computer>
     <Security/>
   </System>
   <EventData>
-    <Data Name='TargetUserName'>svc.sqlsvc</Data>
+        <Data Name='TargetUserName'>pnair@CORP.CHAKRAVYUH.LOCAL</Data>
     <Data Name='TargetDomainName'>CORP.CHAKRAVYUH.LOCAL</Data>
-    <Data Name='TargetSid'>S-1-5-21-3624158742-1234567890-1234567890-1104</Data>
+        <Data Name='TargetSid'>S-1-5-21-1000695930-4139050859-3890433851-1104</Data>
     <Data Name='ServiceName'>svc.sqlsvc</Data>
-    <Data Name='ServiceSid'>S-1-5-21-3624158742-1234567890-1234567890-1104</Data>
-    <Data Name='TicketOptions'>0x40810000</Data>
+        <Data Name='ServiceSid'>S-1-5-21-1000695930-4139050859-3890433851-1104</Data>
+        <Data Name='TicketOptions'>0x40810010</Data>
     <Data Name='TicketEncryptionType'>0x17</Data>
     <Data Name='IpAddress'>::ffff:192.168.10.100</Data>
     <Data Name='IpPort'>48766</Data>
@@ -203,16 +202,18 @@ This request **will trigger Wazuh Rule 100102** (source IP not in allowlist).
 
 ### 4.2 Raw Event ID 4769 — Benign from WS-01 (192.168.10.30)
 
+> **Note:** This is a hypothetical/illustrative example, not captured telemetry. It demonstrates the expected format for a legitimate request.
+
 ```xml
 <EventData>
   <Data Name='TargetUserName'>svc.sqlsvc</Data>
-  <Data Name='ServiceName'>MSSQLSvc/srv-01.corp.chakravyuh.local:1433</Data>
+  <Data Name='ServiceName'>svc.sqlsvc</Data>
   <Data Name='TicketEncryptionType'>0x12</Data>
   <Data Name='IpAddress'>::ffff:192.168.10.30</Data>
 </EventData>
 ```
 
-**Key Difference:** `TicketEncryptionType = 0x12` (AES256) and `IpAddress = ::ffff:192.168.10.30` (authorized workstation).
+**Key Difference:** `TicketEncryptionType = 0x12` (AES256) and `IpAddress = ::ffff:192.168.10.30` (authorized workstation). The `ServiceName` field contains the plain account name (`svc.sqlsvc`), consistent with the real captured attack event in Section 4.1.
 
 ### 4.3 Machine Account Requests (Noise Source)
 Computer accounts (e.g., `WS-01$`, `SRV-01$`) also generate 4769 events when authenticating to services. These **always use AES** (`0x12` or `0x11`) and originate from known subnet. They are filtered by the allowlist in Rule 100102.
@@ -250,23 +251,38 @@ The canonical Wazuh rule file lives at `detections/wazuh/local_rules.xml`. The e
 
 ### 5.3 Alert Output Example (Rule 100102)
 
+> **Note:** This example is based on the real captured alert from `evidence/07-wazuh-alert-100101.json` (Rule 100101, Level 13) but updated to show Rule 100102 (Level 14) as confirmed by the user to have also fired for the Sep 24 attack against svc.sqlsvc. The actual Rule 100101 alert is shown below with Rule 100102 fields substituted where they differ.
+
 ```json
 {
-  "timestamp": "2026-10-19T14:31:45.789Z",
+  "timestamp": "2026-09-24T04:45:36.078Z",
   "rule": {
     "id": "100102",
     "level": 14,
-    "description": "Kerberoasting attack detected - RC4 ticket requested from unauthorized workstation - account: svc.sqlsvc, service: MSSQLSvc/srv-01.corp.chakravyuh.local:1433, attacker_ip: ::ffff:192.168.10.100",
-    "mitre": { "id": "T1558.003" }
+    "description": "Kerberoasting from non-workstation IP - Likely attacker tool (Kali)",
+    "mitre": { "technique": ["Kerberoasting"], "id": ["T1558.003"], "tactic": ["Credential Access"] }
   },
-  "agent": { "id": "001", "name": "DC-01" },
+  "agent": { "id": "011", "name": "DC-01", "ip": "192.168.10.10" },
   "data": {
     "win": {
       "eventdata": {
-        "targetUserName": "svc.sqlsvc",
-        "serviceName": "MSSQLSvc/srv-01.corp.chakravyuh.local:1433",
+        "targetUserName": "pnair@CORP.CHAKRAVYUH.LOCAL",
+        "serviceName": "svc.sqlsvc",
         "ticketEncryptionType": "0x17",
-        "ipAddress": "::ffff:192.168.10.100"
+        "ipAddress": "::ffff:192.168.10.100",
+        "ipPort": "48766",
+        "ticketOptions": "0x40810010",
+        "serviceSid": "S-1-5-21-1000695930-4139050859-3890433851-1104",
+        "targetDomainName": "CORP.CHAKRAVYUH.LOCAL",
+        "status": "0x0"
+      },
+      "system": {
+        "eventID": "4769",
+        "systemTime": "2026-09-24T04:45:34.8443388Z",
+        "computer": "DC-01.corp.chakravyuh.local",
+        "eventRecordID": "19751",
+        "processID": "712",
+        "threadID": "2540"
       }
     }
   }
@@ -443,7 +459,7 @@ PasswordLastSet             : 10/17/2026 9:23:24 AM
 
 ## 8. Validation (Post-Hardening Attack Re-Run)
 
-> **Real Evidence:** See [modules/01-kerberoasting/evidence/06-posthardening-wazuh-alerts.json](../evidence/06-posthardening-wazuh-alerts.json) for the actual pre/post-hardening Wazuh alert pair (Rule 100101 RC4 → Rule 100100 AES256) captured on 2026-09-24.
+> **Real Evidence:** See [modules/01-kerberoasting/evidence/09-posthardening-wazuh-alerts.json](../evidence/09-posthardening-wazuh-alerts.json) for the actual pre/post-hardening Wazuh alert pair (Rule 100101 RC4 → Rule 100100 AES256) captured on 2026-09-24.
 
 ### 8.1 Test 1: Kerberoast Against Hardened `svc.sqlsvc`
 ```bash
