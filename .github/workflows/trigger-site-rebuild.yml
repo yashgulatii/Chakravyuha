@@ -2,25 +2,22 @@ name: Trigger Site Rebuild
 
 on:
   push:
+    branches: [main]
     paths:
       - 'modules.yml'
-      - 'modules/**/README.md'
-      - 'docs/**/*.md'
-      - 'decisions.md'
+      - 'modules/**'
+      - 'docs/**'
+      - 'detections/**'
+      - 'deception/**'
       - 'README.md'
-      - 'detections/**/*.yml'
-      - 'detections/**/*.yaml'
-      - 'detections/**/*.xml'
-      - 'deception/**/*.md'
-      - 'hardening/**/*.md'
-  workflow_dispatch:
+      - 'decisions.md'
 
 jobs:
   trigger-rebuild:
     name: Trigger chakravyuha.tech rebuild
     runs-on: ubuntu-latest
     steps:
-      - name: Trigger site rebuild via repository_dispatch
+      - name: Dispatch rebuild event
         uses: peter-evans/repository-dispatch@v3
         with:
           token: ${{ secrets.SITE_REBUILD_TOKEN }}
