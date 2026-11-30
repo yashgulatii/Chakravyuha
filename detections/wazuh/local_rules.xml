@@ -1,39 +1,33 @@
-<group name="chakravyuha,kerberoasting">
+<group name="local,windows,kerberos">
 
-  <!-- TODO: verify this matches the live SIEM export; re-export via scp from /var/ossec/etc/rules/local_rules.xml and replace if it differs -->
-  <!--
-    Custom Wazuh rules for Chakravyuha AD Purple Team Lab - Module 1: Kerberoasting
-    These rules implement the detection logic for Kerberos service ticket requests (Event ID 4769)
-    using RC4 encryption (0x17) from unrecognized workstations.
-    
-    Sigma rule reference: detections/sigma/kerberoasting_rc4_4769.yml
-    ATT&CK Technique: T1558.003 (Kerberoasting)
-    
-    Rules are defined on SIEM host (192.168.10.50) at /var/ossec/etc/rules/local_rules.xml
-  -->
-
-  <!-- Rule 100100: Diagnostic baseline - all Event ID 4769 ticket requests -->
   <rule id="100100" level="12">
-    <if_sid>60107</if_sid>
+    <if_group>win_evt_channel</if_group>
     <field name="win.system.eventID">^4769$</field>
-    <description>Kerberos service ticket requested (Event ID 4769) - diagnostic baseline</description>
-    <options>no_full_log</options>
+    <description>DIAGNOSTIC: Kerberos Service Ticket Request (4769) detected</description>
+    <group>windows_security,kerberos,t1558.003,</group>
+    <mitre>
+      <id>T1558.003</id>
+    </mitre>
   </rule>
 
-  <!-- Rule 100101: RC4-HMAC ticket encryption downgrade detection -->
   <rule id="100101" level="13">
     <if_sid>100100</if_sid>
     <field name="win.eventdata.ticketEncryptionType">^0x17$</field>
-    <description>Kerberos RC4-HMAC ticket encryption detected (TicketEncryptionType=0x17) - potential Kerberoasting</description>
-    <options>no_full_log</options>
+    <description>Kerberoasting Alert: TGS-REQ with RC4 encryption (0x17) - Possible offline password cracking attempt</description>
+    <group>windows_security,kerberos,kerberoasting,t1558.003,</group>
+    <mitre>
+      <id>T1558.003</id>
+    </mitre>
   </rule>
 
-  <!-- Rule 100102: RC4 ticket requests from unauthorized workstations (outside allowlist) -->
   <rule id="100102" level="14">
     <if_sid>100101</if_sid>
-    <field name="win.eventdata.ipAddress" negate="yes" type="pcre2">^::ffff:192\.168\.10\.(30|31)$</field>
-    <description>Kerberos RC4 ticket request from unrecognized workstation (outside WS-01/WS-02 allowlist) - high confidence Kerberoasting</description>
-    <options>no_full_log</options>
+    <field name="win.eventdata.ipAddress" type="pcre2" negate="yes">^::ffff:192\.168\.10\.(30|31)$</field>
+    <description>Kerberoasting from non-workstation IP - Likely attacker tool (Kali)</description>
+    <group>windows_security,kerberos,kerberoasting,t1558.003,attack.credential_access,</group>
+    <mitre>
+      <id>T1558.003</id>
+    </mitre>
   </rule>
 
 </group>
